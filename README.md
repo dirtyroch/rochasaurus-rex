@@ -4,7 +4,7 @@
 
 A head-to-head funny-answer party game for **3–10 players**, played in the browser on everyone's phones. No accounts and no app: open the link, pick a nickname and a dino buddy, and join with a 4-letter room code.
 
-Your host is **Rex**, a chibi T-rex with a microphone and tiny arms. RAWR means I love you. ♥
+Your host is **Rex**, a chibi T-rex with a microphone and tiny arms. Out-funny your friends. Winner takes the crown.
 
 ## How it plays
 

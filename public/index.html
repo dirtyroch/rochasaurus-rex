@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b2a1f">
-<title>Rochasaurus Rex: quip it, vote it, roar about it</title>
-<meta name="description" content="Quip it. Vote it. Roar about it. A head-to-head funny-answers party game for 3 to 10 friends. No accounts, just a link.">
+<meta name="theme-color" content="#140e33">
+<title>Rochasaurus Rex: out-funny your friends</title>
+<meta name="description" content="Out-funny your friends. Winner takes the crown. A head-to-head funny-answers party game for 3 to 10 friends. No accounts, just a link.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Montserrat:wght@700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/img/rex-host-700.webp" type="image/webp">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -80,19 +81,12 @@
     <circle cx="40" cy="30" r="5" fill="#ff6b5b" stroke="#b86e07" stroke-width="2"/><circle cx="22" cy="34" r="3.5" fill="#4cc9f0"/><circle cx="58" cy="34" r="3.5" fill="#5ad1a7"/>
     <circle cx="4" cy="10" r="3.5" fill="#fff2a0"/><circle cx="40" cy="4" r="3.5" fill="#fff2a0"/><circle cx="76" cy="10" r="3.5" fill="#fff2a0"/>
   </symbol>
-  <symbol id="dino-banner" viewBox="0 0 220 40">
-    <path d="M14 10 L36 8 L36 34 L14 32 L22 21 Z" fill="#d9493b"/>
-    <path d="M206 10 L184 8 L184 34 L206 32 L198 21 Z" fill="#d9493b"/>
-    <rect x="30" y="4" width="160" height="28" rx="9" fill="url(#dg-ribbon)"/>
-    <rect x="38" y="7" width="80" height="5" rx="2.5" fill="#fff" opacity=".35"/>
-    <text x="110" y="24.5" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="14.5" fill="#fff8e8">RAWR means I love you ♥</text>
-  </symbol>
 </svg>
 
 
 <header class="topbar">
   <a class="brand" href="/" aria-label="Rochasaurus Rex home">
-    <svg class="brand-mark" viewBox="0 0 220 220" aria-hidden="true"><use href="#dino"/></svg>
+    <picture><source srcset="/img/rex-badge-128.webp" type="image/webp"><img class="brand-mark" src="/img/rex-badge-128.png" width="128" height="128" alt="" aria-hidden="true" decoding="async"></picture>
     <span class="brand-word">Rochasaurus <span>Rex</span></span>
   </a>
   <div class="topbar-right">
@@ -120,14 +114,19 @@
 
   <!-- HOME -->
   <section id="screen-home" class="screen">
+    <div class="home-stage">
     <div class="hero">
-      <figure class="mascot" aria-label="Rex, a cute green chibi dinosaur holding a microphone, with a banner that says RAWR means I love you">
-        <svg class="mascot-fig" viewBox="0 0 220 220" aria-hidden="true"><use href="#dino"/></svg>
-        <svg class="mascot-banner" viewBox="0 0 220 40" aria-hidden="true"><use href="#dino-banner"/></svg>
+      <figure class="mascot" aria-label="Rex, the Rochasaurus Rex show host, wearing a gold crown and holding a vintage microphone on a green-and-gold stage">
+        <picture>
+          <source type="image/webp" srcset="/img/rex-host-380.webp 380w, /img/rex-host-700.webp 700w" sizes="(max-width: 640px) 190px, (max-width: 1100px) 300px, 340px">
+          <img class="mascot-fig" src="/img/rex-host-700.png" srcset="/img/rex-host-380.png 380w, /img/rex-host-700.png 700w" sizes="(max-width: 640px) 190px, (max-width: 1100px) 300px, 340px" width="700" height="889" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
+        </picture>
       </figure>
       <div class="hero-text">
-        <h1 class="hero-title"><span class="w1">Quip it.</span> <span class="w2">Vote it.</span> <span class="w3">Roar about it.</span></h1>
-        <p class="hero-sub">The head-to-head funny-answer showdown for 3–10 friends. Two players answer the same prompt, everybody else picks the funnier one. No accounts, just a link.</p>
+        <div class="kicker">LIVE · THE FUNNY-ANSWER SHOWDOWN</div>
+        <h1 class="hero-title"><span class="w1">Out&#8209;funny</span> <span class="w2">your&nbsp;friends.</span></h1>
+        <p class="hero-tag">Winner takes the crown.</p>
+        <p class="hero-sub">Two players answer the same prompt, everybody else picks the funnier one. 3–10 players, no accounts, just a link.</p>
       </div>
     </div>
     <div class="card profile-card">
@@ -151,6 +150,7 @@
         <button id="tv-btn" class="linkish" type="button">📺 Got a TV or laptop? Open it as the big screen</button>
       </div>
       <p id="home-error" class="error" role="alert"></p>
+    </div>
     </div>
     <ol class="howto">
       <li><b>1</b><span>Everyone gets two prompts on their phone. Type something funny.</span></li>
