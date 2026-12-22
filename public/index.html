@@ -4,8 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#140e33">
-<title>Rochasaurus Rex: out-funny your friends</title>
-<meta name="description" content="Out-funny your friends. Winner takes the crown. A head-to-head funny-answers party game for 3 to 10 friends. No accounts, just a link.">
+<title>Rochasaurus Rex — Out-Funny Your Friends</title>
+<meta name="description" content="Out-funny your friends. Winner takes the crown. Head-to-head funny-answers party game for 1–10 players (solo with bots or party). No accounts, just a link.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rochasaurus Rex — Out-Funny Your Friends">
+<meta property="og:description" content="Two players answer the same prompt, everyone else picks the funnier one. Play solo with bots or with up to 10 friends — no accounts, just a link.">
+<meta property="og:image" content="/img/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rochasaurus Rex — Out-Funny Your Friends">
+<meta name="twitter:description" content="Out-funny your friends. Winner takes the crown. Play solo with bots or up to 10 friends at rochgames.com.">
+<meta name="twitter:image" content="/img/og-card.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,6 +99,7 @@
   </a>
   <div class="topbar-right">
     <span id="room-chip" class="chip hidden"></span>
+    <button id="rules-btn" class="icon-btn rules-btn" type="button" title="How to Play" aria-label="How to play" aria-haspopup="dialog" aria-controls="rules-modal">❓</button>
     <div class="audio-ctl">
       <button id="mute-btn" class="icon-btn" title="Music &amp; sound" aria-label="Music and sound settings" aria-haspopup="true" aria-expanded="false" aria-controls="audio-panel">🎵</button>
       <div id="audio-panel" class="audio-panel hidden" role="group" aria-label="Music and sound settings">
@@ -126,7 +135,7 @@
         <div class="kicker">LIVE · THE FUNNY-ANSWER SHOWDOWN</div>
         <h1 class="hero-title"><span class="w1">Out&#8209;funny</span> <span class="w2">your&nbsp;friends.</span></h1>
         <p class="hero-tag">Winner takes the crown.</p>
-        <p class="hero-sub">Two players answer the same prompt, everybody else picks the funnier one. 3–10 players, no accounts, just a link.</p>
+        <p class="hero-sub">Two players answer the same prompt, everybody else picks the funnier one. Play solo with bots or with up to 10 friends — no accounts, just a link.</p>
       </div>
     </div>
     <div class="card profile-card">
@@ -137,9 +146,6 @@
           <input id="name-input" class="input" maxlength="16" placeholder="e.g. Tyranno-Sarah" autocomplete="nickname">
         </div>
       </div>
-      <div class="lbl">Pick a buddy</div>
-      <div id="emoji-picker" class="emoji-picker"></div>
-      <div id="color-picker" class="color-picker"></div>
       <div class="home-actions">
         <button id="create-btn" class="btn btn-primary btn-xl">🦖 Start a room</button>
         <div class="or"><span>or join friends</span></div>
@@ -149,6 +155,11 @@
         </form>
         <button id="tv-btn" class="linkish" type="button">📺 Got a TV or laptop? Open it as the big screen</button>
       </div>
+      <details id="buddy-drawer" class="buddy-drawer">
+        <summary class="buddy-summary">🎨 Pick your buddy &amp; color</summary>
+        <div id="emoji-picker" class="emoji-picker"></div>
+        <div id="color-picker" class="color-picker"></div>
+      </details>
       <p id="home-error" class="error" role="alert"></p>
     </div>
     </div>
@@ -175,7 +186,10 @@
           </div>
         </div>
         <div class="players-head">
-          <h2>Players <span id="player-count" class="muted"></span></h2>
+          <div class="players-head-left">
+            <h2>Players <span id="player-count" class="muted"></span></h2>
+            <button id="add-bot-btn" class="btn btn-small btn-mint host-only" type="button">+ Add Bot</button>
+          </div>
           <div class="lobby-mascot" aria-hidden="true"><span class="lobby-bubble" id="lobby-bubble">Rawr! Welcome!</span><svg viewBox="0 0 220 220"><use href="#dino"/></svg></div>
         </div>
         <ul id="player-list" class="player-list"></ul>
@@ -228,6 +242,26 @@
 <div id="toast" class="toast" role="status"></div>
 <div id="curtain" class="curtain hidden"><div class="curtain-inner"><svg class="curtain-dino" viewBox="0 0 220 220" aria-hidden="true"><use href="#dino"/></svg><div class="curtain-text" id="curtain-text"></div><div class="curtain-sub" id="curtain-sub"></div></div></div>
 <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+<div id="rules-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+  <div class="modal-backdrop" data-close-rules></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="rules-title">🦖 How to Play Rochasaurus Rex</h2>
+      <button type="button" class="icon-btn modal-close" id="rules-close" aria-label="Close rules">✕</button>
+    </div>
+    <ol class="rules-steps">
+      <li><b>1. Write two quips</b><span>Every player gets two funny prompts on their device. Say whatever makes the room laugh — no word filter unless the host enables it.</span></li>
+      <li><b>2. Head-to-head voting</b><span>Each prompt pits two answers against each other. Everybody else (plus the audience) votes for the funnier one.</span></li>
+      <li><b>3. Bonuses &amp; streaks</b><span>Take 100% of votes for an <em>☄️ EXTINCTION</em> sweep (+250 in Round 1, +500 in Round 2). Win 2+ matchups in a row for a <em>🔥 HOT STREAK</em> (+150)!</span></li>
+      <li><b>4. Round 2 &amp; The Last Roar</b><span>Round 2 is double points (2,000 pool). Round 3 is the Last Roar: everyone answers one mega-prompt and gets 3 votes (400 pts each + 500 crowd favorite).</span></li>
+      <li><b>5. Solo, duo, or full party</b><span>Playing with 1–2 people? Tap <em>+ Add Bot</em> in the lobby to fill seats with hilarious dino bots, or invite up to 10 friends with a single link.</span></li>
+    </ol>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" data-close-rules>Got it, let’s roar!</button>
+    </div>
+  </div>
+</div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/reactions.js"></script>

@@ -92,11 +92,16 @@ const close = (cs) => cs.forEach(c => c.s.close());
   ok(P.FAMILY.length >= 200 && new Set(all).size === all.length, `prompt library: ${P.FAMILY.length} family + ${P.SPICY.length} spicy + ${P.FINALS.length} finals, no duplicates`);
   ok(!/jackbox|quiplash|quiplash/i.test(require('fs').readFileSync(require.resolve('../prompts')) + require('fs').readFileSync(require.resolve('../server'))), 'no third-party game names in prompts/server');
   ok(familyFilter('what the hell, damn it') !== 'what the hell, damn it' && familyFilter('hello shell') === 'hello shell', 'family filter masks bad words but not innocent ones');
-  const need = ['💩', '🍑', '🗣️', '👎', '👍'];
-  ok(need.every(e => REACTIONS.some(r => r.emoji === e && (r.file || typeof r.play === 'function'))) && new Set(REACTIONS.map(r => r.id)).size === REACTIONS.length, 'soundboard config has plop, squeak, hype, boo, and cheer');
+  const need = ['🍑', '🗣️', '👎', '👍', '🦖'];
+  ok(need.every(e => REACTIONS.some(r => r.emoji === e && r.file)) && new Set(REACTIONS.map(r => r.id)).size === REACTIONS.length, 'soundboard config has fart, hype, boo, cheer, and dino stomp');
+  ok(!REACTIONS.some(r => /plop|pop/i.test(r.id) || /plop|pop/i.test(r.label)), 'zero popping or plop noises in soundboard');
   {
     const fs = require('fs');
     const path = require('path');
+    ok(!fs.existsSync(path.join(__dirname, '..', 'public', 'sounds', 'plop.mp3')), 'plop.mp3 is removed');
+    const soundSrc = fs.readFileSync(path.join(__dirname, '..', 'public', 'sound.js'), 'utf8');
+    ok(!/createOscillator/.test(soundSrc) && !/\bpop\s*\(/.test(soundSrc), 'sound.js has zero oscillators and zero pop() method');
+    ok(REACTIONS.every(r => r.file && typeof r.play !== 'function'), 'every reaction (including roar) uses a real recorded CC0 file');
     const recorded = REACTIONS.filter(r => r.file);
     ok(recorded.length > 0 && recorded.every(r => {
       const file = path.join(__dirname, '..', 'public', r.file);
@@ -105,8 +110,6 @@ const close = (cs) => cs.forEach(c => c.s.close());
         return st.isFile() && st.size > 0 && st.size <= 60 * 1024;
       } catch { return false; }
     }), 'every configured reaction sound file exists and is under 60KB');
-    const roar = REACTIONS.find(r => r.emoji === '🦖');
-    ok(roar && roar.id === 'roar' && typeof roar.play === 'function' && !roar.file, 'rex roar stays a synthesized sound');
     const images = REACTIONS.filter(r => r.img);
     ok(images.every(r => {
       const file = path.join(__dirname, '..', 'public', r.img);
@@ -310,10 +313,10 @@ const close = (cs) => cs.forEach(c => c.s.close());
     const got = [];
     cs[1].s.on('react', (p) => got.push(p));
     host.s.emit('react', 'nope');
-    host.s.emit('react', 'plop');
+    host.s.emit('react', 'roar');
     cs[2].s.emit('react', 'yay');
-    await waitFor(() => got.some(p => p.id === 'plop') && got.some(p => p.id === 'yay'), 2000, 'reactions');
-    ok(got.some(p => p.id === 'plop' && p.emoji === '💩' && p.from === host.st.you), 'a reaction is broadcast to the room with its emoji');
+    await waitFor(() => got.some(p => p.id === 'roar') && got.some(p => p.id === 'yay'), 2000, 'reactions');
+    ok(got.some(p => p.id === 'roar' && p.emoji === '🦖' && p.from === host.st.you), 'a reaction is broadcast to the room with its emoji');
     ok(got.some(p => p.id === 'yay' && p.emoji === '👍' && p.from === cs[2].st.you), 'two players can react at the same time');
     ok(got.every(p => p.id !== 'nope'), 'unknown reaction ids are ignored');
     const t0 = Date.now();
@@ -372,6 +375,26 @@ const close = (cs) => cs.forEach(c => c.s.close());
     await waitFor(() => tv.st, 2000);
     ok(w.ok && tv.st.role === 'tv' && tv.st.players.length === 2, 'big-screen view can watch a room');
     close([...cs, tv]);
+  }
+
+  // --- solo + bots full gameplay loop + superlative awards + rematch ---
+  {
+    const { host, all: cs } = await makeRoom(1);
+    const b1 = await emitAck(host, 'addBot');
+    const b2 = await emitAck(host, 'addBot');
+    ok(b1.ok && b2.ok && b1.bot.isBot && b2.bot.isBot, 'host can add dino bots in the lobby');
+    const rm = await emitAck(host, 'removeBot', b2.bot.id);
+    ok(rm.ok && host.st.players.length === 2, 'host can remove a bot in the lobby');
+    const b3 = await emitAck(host, 'addBot');
+    ok(b3.ok && host.st.players.length === 3, 'host can add another bot to reach 3 players');
+    const stRes = await emitAck(host, 'start');
+    ok(stRes.ok, 'solo human + 2 bots can start immediately');
+    await waitFor(() => host.ends === 1, 30000, 'solo + bots game end');
+    ok(host.st.phase === 'end' && Array.isArray(host.st.awards) && host.st.awards.length >= 1, 'end screen includes superlative awards');
+    host.s.emit('lobby');
+    await waitFor(() => host.st.phase === 'lobby' && host.st.players.length === 3, 3000, 'rematch lobby with bots');
+    ok(true, 'rematch returns solo human + bots cleanly to lobby');
+    close(cs);
   }
 
   // --- http ---

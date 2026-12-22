@@ -78,9 +78,9 @@
     $('#emoji-picker').innerHTML = EMOJIS.map(e => `<button type="button" class="${e === profile.avatar.emoji ? 'sel' : ''}" data-e="${e}" aria-label="avatar ${e}">${e}</button>`).join('');
     $('#color-picker').innerHTML = COLORS.map(c => `<button type="button" class="${c === profile.avatar.color ? 'sel' : ''}" data-c="${c}" style="background:${c}" aria-label="color ${c}"></button>`).join('');
   }
-  $('#emoji-picker').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; profile.avatar.emoji = b.dataset.e; saveProfile(); renderProfile(); Sfx.pop(); });
-  $('#color-picker').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; profile.avatar.color = b.dataset.c; saveProfile(); renderProfile(); Sfx.pop(); });
-  $('#avatar-preview').addEventListener('click', () => { profile.avatar = { emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)], color: COLORS[Math.floor(Math.random() * COLORS.length)] }; saveProfile(); renderProfile(); Sfx.pop(); });
+  $('#emoji-picker').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; profile.avatar.emoji = b.dataset.e; saveProfile(); renderProfile(); Sfx.tap(); });
+  $('#color-picker').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; profile.avatar.color = b.dataset.c; saveProfile(); renderProfile(); Sfx.tap(); });
+  $('#avatar-preview').addEventListener('click', () => { profile.avatar = { emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)], color: COLORS[Math.floor(Math.random() * COLORS.length)] }; saveProfile(); renderProfile(); Sfx.tap(); });
   $('#name-input').value = profile.name;
   $('#name-input').addEventListener('input', e => { profile.name = e.target.value; saveProfile(); });
 
@@ -219,8 +219,8 @@
       <li class="player ${p.id === st.you ? 'me' : ''} ${p.connected ? '' : 'off'}">
         ${p.id === st.hostId ? '<span class="crown" title="Host">👑</span>' : ''}
         ${avatarHTML(p.avatar)}
-        <span class="pname">${esc(p.name)}${p.id === st.you ? ' <small class="muted">(you)</small>' : ''}</span>
-        ${host && p.id !== st.you ? `<button class="kick" data-kick="${esc(p.id)}" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}">✕</button>` : ''}
+        <span class="pname">${esc(p.name)}${p.isBot ? '<span class="bot-badge">BOT</span>' : ''}${p.id === st.you ? ' <small class="muted">(you)</small>' : ''}</span>
+        ${host && p.id !== st.you ? `<button class="kick" ${p.isBot ? `data-rm-bot="${esc(p.id)}"` : `data-kick="${esc(p.id)}"`} title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}">✕</button>` : ''}
       </li>`);
     const empties = Math.max(0, Math.min(st.maxPlayers, Math.max(st.minPlayers, st.players.length + 1)) - st.players.length);
     for (let i = 0; i < empties; i++) items.push('<li class="player empty">waiting for a friend…</li>');
@@ -234,9 +234,14 @@
     $('#pace-list').innerHTML = PACES.map(([v, l]) => `<button data-pace="${v}" class="${st.settings.pace === v ? 'sel' : ''}" ${host ? '' : 'disabled'}>${l}</button>`).join('');
     $('#filter-toggle').checked = st.settings.filter; $('#filter-toggle').disabled = !host;
     $('#settings-note').textContent = host ? 'You\'re the host, so you make the rules.' : `Only the host (${pname(st.hostId)}) can change these.`;
+    const addBotBtn = $('#add-bot-btn');
+    if (addBotBtn) {
+      addBotBtn.classList.toggle('hidden', !host || TV);
+      addBotBtn.disabled = st.players.length >= st.maxPlayers;
+    }
     const sb = $('#start-btn'); sb.classList.toggle('hidden', !host || TV); sb.disabled = n < st.minPlayers;
     $('#start-hint').textContent = host
-      ? (n < st.minPlayers ? `Need ${st.minPlayers - n} more player${st.minPlayers - n > 1 ? 's' : ''} to start. Send them the link!` : `${n} players ready. Let's roar!`)
+      ? (n < st.minPlayers ? `Need ${st.minPlayers - n} more player${st.minPlayers - n > 1 ? 's' : ''} — tap "+ Add Bot" or share the link!` : `${n} players ready. Let's roar!`)
       : (TV ? `Waiting for ${pname(st.hostId)} to start…` : `Waiting for ${pname(st.hostId)} to start…`);
     $('.custom-box').classList.toggle('hidden', TV || st.role === 'tv');
     $('#custom-note').textContent = st.customCount
@@ -246,10 +251,18 @@
     if (navigator.share && !TV) $('#share-link').classList.remove('hidden');
     if (!renderLobby.bubbleSet) { renderLobby.bubbleSet = true; $('#lobby-bubble').textContent = BUBBLES[Math.floor(Math.random() * BUBBLES.length)]; }
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-kick]'); if (b && isHost()) socket.emit('kick', b.dataset.kick); });
-  $('#pack-list').addEventListener('click', e => { const b = e.target.closest('[data-pack]'); if (b && isHost()) { socket.emit('settings', { pack: b.dataset.pack }); Sfx.pop(); } });
-  $('#pace-list').addEventListener('click', e => { const b = e.target.closest('[data-pace]'); if (b && isHost()) { socket.emit('settings', { pace: b.dataset.pace }); Sfx.pop(); } });
-  $('#filter-toggle').addEventListener('change', e => { socket.emit('settings', { filter: e.target.checked }); Sfx.pop(); });
+  document.addEventListener('click', e => {
+    const k = e.target.closest('[data-kick]'); if (k && isHost()) { socket.emit('kick', k.dataset.kick); return; }
+    const rb = e.target.closest('[data-rm-bot]'); if (rb && isHost()) { Sfx.tap(); socket.emit('removeBot', rb.dataset.rmBot, () => {}); }
+  });
+  $('#add-bot-btn')?.addEventListener('click', () => {
+    if (!isHost()) return;
+    Sfx.unlock();
+    socket.emit('addBot', null, (res) => { if (res && res.error) toast(res.error); else Sfx.join(); });
+  });
+  $('#pack-list').addEventListener('click', e => { const b = e.target.closest('[data-pack]'); if (b && isHost()) { socket.emit('settings', { pack: b.dataset.pack }); Sfx.tap(); } });
+  $('#pace-list').addEventListener('click', e => { const b = e.target.closest('[data-pace]'); if (b && isHost()) { socket.emit('settings', { pace: b.dataset.pace }); Sfx.tap(); } });
+  $('#filter-toggle').addEventListener('change', e => { socket.emit('settings', { filter: e.target.checked }); Sfx.tap(); });
   document.addEventListener('submit', (e) => {
     const form = e.target.closest('form[data-later]'); if (!form) return;
     e.preventDefault();
@@ -428,9 +441,13 @@
     } else {
       status.textContent = '';
       const r = m.result; const ban = $('#result-banner');
-      if (r.jinx) ban.innerHTML = '<span class="jinx">🤝 JINX! Same answer, no points!</span>';
-      else if (r.sweep) ban.innerHTML = `<span class="sweep">☄️ EXTINCTION! ${esc(pname(r.sweep))} took every vote!</span>`;
-      else ban.innerHTML = '';
+      const parts = [];
+      if (r.jinx) parts.push('<span class="jinx">🤝 JINX! Same answer, no points!</span>');
+      else {
+        if (r.sweep) parts.push(`<span class="sweep">☄️ EXTINCTION! ${esc(pname(r.sweep))} took every vote!</span>`);
+        if (r.streak) parts.push(`<span class="streak">🔥 ${r.streak.count}× HOT STREAK! ${esc(pname(r.streak.id))} +${r.streak.bonus}</span>`);
+      }
+      ban.innerHTML = parts.join(' ');
     }
     showLater(reveal || m.inIt || !!m.myVote);
   }
@@ -443,7 +460,7 @@
         <div class="res">
           <div class="pct-bar"><i style="--w:${r.pct[a.key]}%"></i><span>${r.pct[a.key]}%</span></div>
           <div class="voters">${c.voters.map(v => avatarOf(v, 'xs')).join('')}${c.audience ? `<span class="aud-votes">🍿×${c.audience}</span>` : ''}</div>
-          <div class="pts">+${r.points[a.key]}${r.sweep === a.key ? ' <span class="sweep-tag">☄️ sweep</span>' : ''}</div>
+          <div class="pts">+${r.points[a.key]}${r.sweep === a.key ? ' <span class="sweep-tag">☄️ sweep</span>' : ''}${r.streak && r.streak.id === a.key ? ` <span class="streak-tag">🔥 +${r.streak.bonus}</span>` : ''}</div>
         </div>`;
     }
     const author = reveal ? `<div class="author">${avatarOf(a.authorId, 'sm')}<b>${esc(pname(a.authorId))}</b>${a.safety ? `<em class="safety-tag" title="Safety quip, half points">🦺 ${a.timedOut ? 'ran out of time' : 'safety quip'}</em>` : ''}</div>` : '';
@@ -512,7 +529,7 @@
         const k = b.dataset.key; if (b.classList.contains('own')) return toast('No voting for yourself! 😄');
         const i = S.finalPicks.indexOf(k);
         if (i >= 0) S.finalPicks.splice(i, 1); else if (S.finalPicks.length < f.maxVotes) S.finalPicks.push(k); else return toast(`Only ${f.maxVotes} votes! Tap one to un-pick it.`);
-        Sfx.pop(); paintPicks();
+        Sfx.tap(); paintPicks();
       }));
       $('#final-submit').addEventListener('click', () => {
         if (!S.finalPicks.length) return;
@@ -571,8 +588,10 @@
           <div class="card"><h3>🏆 Final scores</h3><ol class="scoreboard" id="final-board"></ol></div>
           ${best.length ? `<div class="card"><h3>🔥 Top quips of the game</h3><ul class="best">${best.map(b => `<li><small>${esc(b.prompt)}</small><b>“${esc(b.text)}”</b><span>${avatarOf(b.id, 'xs')} ${esc(pname(b.id))} · +${b.points}</span></li>`).join('')}</ul></div>` : ''}
         </div>
+        ${st.awards && st.awards.length ? `<div class="card awards-card"><h3>🌟 Superlative Awards</h3><div class="awards-grid">${st.awards.map(aw => `<div class="award-item"><span class="award-ico">${aw.icon}</span><div class="award-body"><div class="award-title">${esc(aw.title)}</div><div class="award-who">${esc(pname(aw.id))}</div><div class="award-detail">${esc(aw.detail)}</div></div></div>`).join('')}</div></div>` : ''}
         ${laterMarkup()}
         <div class="end-actions">
+          <button class="btn btn-yellow btn-small" id="save-card-btn" type="button">📸 Save Winner Card</button>
           <button class="btn btn-mint btn-xl host-only" id="again-btn">🔁 Play again</button>
           <span class="muted guest-only" id="end-wait">${TV ? 'Waiting for the host to start another game…' : 'Waiting for the host to start another game…'}</span>
           ${TV ? '' : '<button class="btn btn-ghost btn-small" id="end-leave">← Leave room</button>'}
@@ -581,9 +600,87 @@
     });
     if (built) {
       renderScoreboard($('#final-board'), sc, false);
+      $('#save-card-btn')?.addEventListener('click', () => { Sfx.tap(); downloadWinnerCard(st, winners, top, sc); });
       $('#again-btn')?.addEventListener('click', () => socket.emit('lobby'));
       $('#end-leave')?.addEventListener('click', () => { socket.emit('leave'); leaveToHome(); });
     }
+  }
+
+  function downloadWinnerCard(st, winners, top, sc) {
+    try {
+      const W = 1200, H = 675;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d');
+      const bg = g.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#1b1140'); bg.addColorStop(0.55, '#132a33'); bg.addColorStop(1, '#0d1a26');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(255, 224, 102, 0.55)'; g.lineWidth = 6;
+      g.strokeRect(20, 20, W - 40, H - 40);
+
+      g.fillStyle = '#ffe066'; g.font = '800 24px Montserrat, sans-serif';
+      g.fillText('LIVE · ROCHASAURUS REX CHAMPION', 64, 84);
+
+      const winnerNames = winners.map(w => pname(w.id)).join(' & ');
+      g.fillStyle = '#ffffff'; g.font = '900 62px "Lilita One", Fredoka, sans-serif';
+      g.fillText('👑 ' + winnerNames, 64, 162);
+
+      g.fillStyle = '#5ad1a7'; g.font = '800 32px Nunito, sans-serif';
+      g.fillText(`${top.toLocaleString()} POINTS`, 64, 212);
+
+      // Podium top 3
+      g.fillStyle = 'rgba(255,255,255,0.08)';
+      g.fillRect(64, 246, 480, 290);
+      g.fillStyle = '#ffe066'; g.font = '800 22px Montserrat, sans-serif';
+      g.fillText('FINAL PODIUM', 88, 286);
+      sc.slice(0, 4).forEach((s, idx) => {
+        const y = 336 + idx * 50;
+        g.fillStyle = idx === 0 ? '#ffe066' : '#e4f1e6';
+        g.font = '800 26px Nunito, sans-serif';
+        g.fillText(`#${idx + 1}  ${pname(s.id)}`, 88, y);
+        g.textAlign = 'right';
+        g.fillText(s.score.toLocaleString(), 520, y);
+        g.textAlign = 'left';
+      });
+
+      // Best Quip box
+      const best = (st.history || []).flatMap(h => h.answers.map(a => ({ ...a, prompt: h.prompt }))).sort((a, b) => b.points - a.points)[0];
+      g.fillStyle = 'rgba(255,255,255,0.08)';
+      g.fillRect(580, 246, 556, 290);
+      g.fillStyle = '#ff9f43'; g.font = '800 22px Montserrat, sans-serif';
+      g.fillText('🔥 TOP QUIP OF THE GAME', 604, 286);
+      if (best) {
+        g.fillStyle = '#c5dcd0'; g.font = '700 20px Nunito, sans-serif';
+        wrapCanvasText(g, best.prompt, 604, 326, 508, 26, 3);
+        g.fillStyle = '#ffffff'; g.font = '900 30px Fredoka, sans-serif';
+        wrapCanvasText(g, '“' + best.text + '”', 604, 412, 508, 36, 3);
+        g.fillStyle = '#5ad1a7'; g.font = '800 22px Nunito, sans-serif';
+        g.fillText(`— ${pname(best.id)} (+${best.points} pts)`, 604, 514);
+      }
+
+      // Footer
+      g.fillStyle = '#ffe066'; g.font = '800 24px Montserrat, sans-serif';
+      g.fillText('Rochasaurus Rex · rochgames.com', 64, 616);
+
+      const url = cv.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url; a.download = 'rochasaurus-rex-winner.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('Winner card saved! 📸');
+    } catch { toast('Could not save image.'); }
+  }
+  function wrapCanvasText(g, text, x, y, maxW, lineH, maxLines) {
+    const words = String(text || '').split(/\s+/);
+    let line = '', count = 0;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (g.measureText(test).width > maxW && line) {
+        g.fillText(line, x, y + count * lineH);
+        count++;
+        if (count >= maxLines) return;
+        line = words[i];
+      } else line = test;
+    }
+    if (line && count < maxLines) g.fillText(line, x, y + count * lineH);
   }
 
   view.addEventListener('click', e => { if (e.target.closest('[data-next]') && isHost()) socket.emit('next'); });
@@ -683,13 +780,30 @@
   $('#sfx-toggle').addEventListener('click', () => Sfx.setSfx(!Sfx.state().sfx));
   $('#music-vol').addEventListener('input', e => Sfx.setMusicVol(e.target.value / 100));
   $('#sfx-vol').addEventListener('input', e => Sfx.setSfxVol(e.target.value / 100));
-  $('#sfx-vol').addEventListener('change', () => Sfx.pop());
+  $('#sfx-vol').addEventListener('change', () => Sfx.tap());
   document.addEventListener('click', (e) => { if (!panel.classList.contains('hidden') && !e.target.closest('.audio-ctl')) setPanel(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.classList.contains('hidden')) { setPanel(false); $('#mute-btn').focus(); } });
   document.addEventListener('click', (e) => { if (e.target.closest('#react-bar')) return; if (e.target.closest('button:not(:disabled)')) Sfx.click(); });
   window.addEventListener('beforeunload', (e) => { if (S.st && !TV && ['answer', 'vote', 'fvote'].includes(S.st.phase)) { e.preventDefault(); e.returnValue = ''; } });
 
   renderProfile();
+  const buddyDrawer = $('#buddy-drawer');
+  if (buddyDrawer && window.innerWidth >= 861) buddyDrawer.open = true;
+
+  // ---------- How to Play modal ----------
+  const rulesModal = $('#rules-modal');
+  function setRulesOpen(open) {
+    if (!rulesModal) return;
+    rulesModal.classList.toggle('hidden', !open);
+    if (open) $('#rules-close')?.focus();
+  }
+  $('#rules-btn')?.addEventListener('click', () => { Sfx.unlock(); Sfx.tap(); setRulesOpen(true); });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close-rules]') || e.target.closest('#rules-close')) { Sfx.tap(); setRulesOpen(false); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && rulesModal && !rulesModal.classList.contains('hidden')) setRulesOpen(false);
+  });
   if (!urlCode && sessionStorage.getItem('rrx-room')) sessionStorage.removeItem('rrx-room');
   show('screen-home'); Sfx.music('lobby');
   window.__rrx = { S, socket };
