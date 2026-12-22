@@ -28,9 +28,11 @@ Zero synthesized Web Audio API oscillators or generated tones are used, zero pop
 
 | File | When it plays | Description | Source | License |
 | --- | --- | --- | --- | --- |
-| `audio/music_lobby.mp3` | Home screen, Lobby, Scoreboard, End screen | "Maple Leaf Rag" (Scott Joplin) piano ragtime | Public-domain piano recording, via Roch 'Em `music/maple-leaf-rag.mp3` | Public Domain |
-| `audio/music_play.mp3` | Writing quips (Rounds 1, 2, & Last Roar) | Upbeat acoustic instrumental loop | RandomMind "Medieval: Harvest Season" (https://opengameart.org/content/medieval-harvest-season), via Roch Island `music_harvest.mp3` | CC0 1.0 |
-| `audio/music_vote.mp3` | Head-to-head & Last Roar voting | Warm playful instrumental loop | Roch Island `music_inn.mp3` | CC0 1.0 |
+| `audio/music_lobby.mp3` | Home screen, Lobby, Scoreboard, End screen | Upbeat funky groove (no ragtime) | Kevin MacLeod, "Funkeriffic" (https://archive.org/download/freepd/misc/Funkeriffic.mp3) | CC0 1.0 |
+| `audio/music_play.mp3` | Writing quips (Rounds 1, 2, & Last Roar) | Energetic funky party loop | Kevin MacLeod, "Funky Energy Loop" (https://archive.org/download/freepd/scoring/Funky%20Energy%20Loop.mp3) | CC0 1.0 |
+| `audio/music_vote.mp3` | Head-to-head & Last Roar voting | Bright, bouncy upbeat groove | Kevin MacLeod, "Pickled Pink" (https://archive.org/download/freepd/upbeat/Pickled%20Pink.mp3) | CC0 1.0 |
+
+All music above comes from FreePD.com, whose whole catalog was released under CC0 1.0 (the site has since closed; files retrieved from the Internet Archive mirror https://archive.org/details/freepd). Each file was trimmed, given a 1.5 s crossfaded loop seam, loudness-matched to about -17 LUFS and encoded as 112 kbps stereo MP3. No music file is shared with any other Roch Game.
 
 ## Soundboard Reactions (`public/sounds/`)
 

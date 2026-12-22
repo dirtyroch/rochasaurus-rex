@@ -82,7 +82,7 @@ window.Sfx = (() => {
       master = ctx.createGain();
       master.gain.value = 1;
       musicBus = ctx.createGain();
-      musicBus.gain.value = cfg.music ? cfg.musicVol * 0.48 : 0;
+      musicBus.gain.value = cfg.music ? cfg.musicVol * 0.8 : 0;
       sfxBus = ctx.createGain();
       sfxBus.gain.value = cfg.sfx ? cfg.sfxVol : 0;
       analyser = ctx.createAnalyser();
@@ -108,7 +108,7 @@ window.Sfx = (() => {
     const t = ctx.currentTime;
     try {
       musicBus.gain.cancelScheduledValues(t);
-      musicBus.gain.setTargetAtTime(cfg.music ? cfg.musicVol * 0.48 : 0, t, 0.04);
+      musicBus.gain.setTargetAtTime(cfg.music ? cfg.musicVol * 0.8 : 0, t, 0.04);
       sfxBus.gain.cancelScheduledValues(t);
       sfxBus.gain.setTargetAtTime(cfg.sfx ? cfg.sfxVol : 0, t, 0.03);
     } catch { /* ignore */ }
@@ -116,7 +116,7 @@ window.Sfx = (() => {
 
   function duck(amount = 0.4, hold = 0.9) {
     if (!ctx || !musicBus || !cfg.music) return;
-    const base = cfg.musicVol * 0.48;
+    const base = cfg.musicVol * 0.8;
     const t = ctx.currentTime;
     try {
       musicBus.gain.cancelScheduledValues(t);
@@ -379,7 +379,7 @@ window.Sfx = (() => {
     keepSilentTrack();
     if (ctx && ctx.state === 'running') { syncTrack(); preloadCore(); }
   }
-  ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'].forEach(ev =>
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach(ev =>
     window.addEventListener(ev, onGesture, { capture: true, passive: true })
   );
   setSession();
